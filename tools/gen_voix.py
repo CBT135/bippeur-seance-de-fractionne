@@ -8,7 +8,7 @@ MODEL = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', 'audio')
 SR = 16000
 GAP = int(0.15 * SR)
-LENTEUR = "1.15"   # >1 : diction plus lente
+LENTEUR = "1.0"    # >1 : diction plus lente
 HAUTEUR = 1.0      # <1 : voix plus grave (0.80 ≈ -4 demi-tons) ; 1 = inchangée
 
 NUM = ["zéro","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze",
