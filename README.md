@@ -32,10 +32,10 @@ Format : PCM 8 bits mono 16 kHz, soit environ 1 Mo par minute (une séance de 1 
 
 ## Voix
 
-Voix de synthèse Piper `fr-siwis-medium`, entraînée sur le corpus SIWIS (CC-BY 4.0, University of Edinburgh). Pour régénérer :
+Voix masculine de synthèse Piper `fr_FR-tom-medium` (modèle de Tjiho, https://git.bksp.space/Tjiho/French-tts-model-piper, AGPLv3), diction ralentie (`LENTEUR` dans le script). Pour régénérer :
 
 ```bash
 pip install piper-tts
-# modèle : https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-fr-siwis-medium.tar.gz
-python3 tools/gen_voix.py /chemin/fr-siwis-medium.onnx
+# modèle : https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fr_FR-tom-medium.tar.bz2
+python3 tools/gen_voix.py /chemin/fr_FR-tom-medium.onnx
 ```

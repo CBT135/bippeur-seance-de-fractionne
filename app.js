@@ -8,6 +8,7 @@
 const SR = 16000;            // fréquence d'échantillonnage du rendu
 const VOIX_DELAI = 0.75;     // s après le top avant l'annonce vocale
 const VOIX_ESPACE = 0.07;    // s entre deux mots concaténés
+const VOIX_PAUSE = 0.45;     // s de pause entre l'étape (« Course ») et sa durée
 const FIN_QUEUE = 4;         // s de silence après la fin
 const NB_BIPS = 3;          // bips de décompte avant le top
 const DUREE_MIN = 5;         // s, durée minimale d'une étape
@@ -78,7 +79,7 @@ function construirePlan(c) {
   let t = Math.max(c.delai, 6); // au moins 6 s pour placer le décompte du premier départ
   const ajoute = (type, label, duree, annonce, detail = '') => {
     duree = Math.max(DUREE_MIN, Math.round(duree));
-    etapes.push({ type, label, detail, debut: t, duree, annonce: [...annonce, ...clipsDuree(duree)] });
+    etapes.push({ type, label, detail, debut: t, duree, annonce: [...annonce, '|', ...clipsDuree(duree)] });
     t += duree;
   };
   if (c.echauffement > 0) ajoute('echauffement', 'Échauffement', c.echauffement, ['echauffement']);
@@ -211,13 +212,20 @@ function rendre(evenements, dureeTotale) {
   return new Blob([out], { type: 'audio/wav' });
 }
 
+// '|' dans la liste des clés insère une pause plus longue
 function phrase(cles) {
-  const morceaux = cles.filter(c => voix.clips[c]).map(c => voix.clips[c]);
-  const esp = Math.round(VOIX_ESPACE * SR);
-  const n = morceaux.reduce((a, [, l]) => a + l + esp, 0);
-  const out = new Float32Array(Math.max(0, n - esp));
+  const esp = Math.round(VOIX_ESPACE * SR), pause = Math.round(VOIX_PAUSE * SR);
+  const morceaux = [];
+  for (const c of cles) {
+    if (c === '|') { if (morceaux.length) morceaux[morceaux.length - 1].apres = pause; }
+    else if (voix.clips[c]) morceaux.push({ clip: voix.clips[c], apres: esp });
+  }
+  if (!morceaux.length) return new Float32Array(0);
+  morceaux[morceaux.length - 1].apres = 0;
+  const n = morceaux.reduce((a, m) => a + m.clip[1] + m.apres, 0);
+  const out = new Float32Array(n);
   let o = 0;
-  for (const [d, l] of morceaux) { out.set(voix.pcm.subarray(d, d + l), o); o += l + esp; }
+  for (const { clip: [d, l], apres } of morceaux) { out.set(voix.pcm.subarray(d, d + l), o); o += l + apres; }
   return out;
 }
 
@@ -237,7 +245,7 @@ function rendreSeance(plan) {
 
 function rendreTest() {
   const ev = [];
-  evenementsTop(5.3, ['course', ...clipsDuree(90)], ev);
+  evenementsTop(5.3, ['course', '|', ...clipsDuree(90)], ev);
   return rendre(ev, 10);
 }
 
