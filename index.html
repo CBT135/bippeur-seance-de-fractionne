@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bippeur fractionné</title>
+<meta name="theme-color" content="#0f1720">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bippeur">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Bippeur <span>fractionné</span></h1>
+</header>
+
+<main>
+  <!-- ===== Écran séance en cours ===== -->
+  <section id="ecran-seance" hidden>
+    <div class="etape-courante" id="etape-courante">
+      <div class="etiquette" id="etape-label">—</div>
+      <div class="compte" id="etape-reste">0:00</div>
+      <div class="detail" id="etape-detail"></div>
+      <div class="barre"><div id="etape-barre"></div></div>
+    </div>
+    <div class="suivante">Ensuite : <strong id="etape-suivante">—</strong></div>
+    <div class="global">
+      <div><span>Écoulé</span><strong id="g-ecoule">0:00</strong></div>
+      <div><span>Restant</span><strong id="g-reste">0:00</strong></div>
+    </div>
+    <div class="barre fine"><div id="g-barre"></div></div>
+    <div class="commandes">
+      <button id="btn-pause" class="gros">⏸ Pause</button>
+      <button id="btn-stop" class="gros danger">■ Arrêter</button>
+    </div>
+    <ol class="plan" id="plan-live"></ol>
+  </section>
+
+  <!-- ===== Écran configuration ===== -->
+  <section id="ecran-config">
+    <div class="carte">
+      <h2>Mes séances</h2>
+      <div class="ligne">
+        <select id="sel-seance"><option value="">— Séance non enregistrée —</option></select>
+        <button id="btn-supprimer-seance" class="petit" title="Supprimer cette séance">🗑</button>
+      </div>
+      <div class="ligne">
+        <input id="nom-seance" type="text" placeholder="Nom (ex. 3 × 8 × 30/30)">
+        <button id="btn-enregistrer" class="petit">Enregistrer</button>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Avant la séance</h2>
+      <div class="champ">Délai avant le départ
+        <span class="duree" data-cle="delai"></span>
+      </div>
+      <div class="champ">Échauffement
+        <span class="duree" data-cle="echauffement"></span>
+      </div>
+    </div>
+
+    <div id="series"></div>
+    <button id="btn-ajout-serie" class="large">＋ Ajouter une série</button>
+
+    <div class="carte">
+      <h2>Fin de séance</h2>
+      <div class="champ">Récupération finale
+        <span class="duree" data-cle="recupFinale"></span>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Options</h2>
+      <label class="coche"><input type="checkbox" id="opt-wakelock" checked> Garder l'écran allumé pendant la séance</label>
+      <label class="coche"><input type="checkbox" id="opt-serie" checked> Annoncer le numéro de série</label>
+    </div>
+
+    <div class="resume" id="resume"></div>
+
+    <div class="commandes">
+      <button id="btn-test" class="gros secondaire">🔊 Tester le son</button>
+      <button id="btn-go" class="gros primaire" disabled>Chargement…</button>
+    </div>
+
+    <details class="aide">
+      <summary>Conseils d'utilisation</summary>
+      <ul>
+        <li>Le son de toute la séance est généré d'avance puis lu comme une piste audio : il continue écran verrouillé.</li>
+        <li>Mets le volume du téléphone <strong>et</strong> celui de l'enceinte au maximum, puis fais « Tester le son ».</li>
+        <li>Ne ferme pas l'onglet ou l'appli et ne lance pas d'autre audio (musique, vidéo) pendant la séance.</li>
+        <li>Pause / reprise possibles depuis l'écran de verrouillage.</li>
+        <li>Sur iPhone : Partager → « Sur l'écran d'accueil » pour l'utiliser comme une appli, même sans réseau.</li>
+        <li>5 bips courts annoncent chaque changement, suivis d'un bip long et aigu au top départ, puis de l'annonce vocale.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<template id="tpl-serie">
+  <div class="carte serie">
+    <div class="titre-serie">
+      <h2>Série <span class="num"></span></h2>
+      <div>
+        <button class="petit dupliquer" title="Dupliquer">⧉</button>
+        <button class="petit supprimer" title="Supprimer">✕</button>
+      </div>
+    </div>
+    <div class="champ">Répétitions
+      <span class="stepper"><button class="moins">−</button><input type="number" class="reps" min="1" max="99" inputmode="numeric"><button class="plus">＋</button></span>
+    </div>
+    <div class="champ course">Course
+      <span class="duree" data-cle="course"></span>
+    </div>
+    <div class="champ recup">Récupération
+      <span class="duree" data-cle="recup"></span>
+    </div>
+    <div class="champ apres">Récupération avant la série suivante
+      <span class="duree" data-cle="recupApres"></span>
+    </div>
+  </div>
+</template>
+
+<audio id="lecteur" preload="auto" playsinline></audio>
+<script src="app.js"></script>
+</body>
+</html>

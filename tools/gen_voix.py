@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Génère le sprite vocal (voix.wav + voix.json) avec Piper (voix fr-siwis-medium, CC-BY 4.0).
+Usage : python3 tools/gen_voix.py /chemin/fr-siwis-medium.onnx
+"""
+import json, subprocess, sys, os, tempfile, wave, struct
+
+MODEL = sys.argv[1]
+OUT = os.path.join(os.path.dirname(__file__), '..', 'audio')
+SR = 16000
+GAP = int(0.15 * SR)
+
+NUM = ["zéro","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze",
+       "treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"]
+DIZ = {20:"vingt",30:"trente",40:"quarante",50:"cinquante"}
+def nombre(n):  # forme féminine (heure/minute/seconde sont féminins)
+    if n < 20: return NUM[n]
+    d, u = divmod(n, 10)
+    base = DIZ[d*10]
+    if u == 0: return base
+    if u == 1: return base + " et une"
+    return base + "-" + NUM[u]
+
+clips = {
+    "echauffement": "Échauffement.",
+    "course": "Course !",
+    "recuperation": "Récupération.",
+    "recup_series": "Récupération entre séries.",
+    "recup_finale": "Récupération finale.",
+    "fin": "Fin de la séance. Bravo !",
+    "heure": "heure", "heures": "heures",
+    "minute": "minute", "minutes": "minutes",
+    "seconde": "seconde", "secondes": "secondes",
+}
+for n in range(1, 60):
+    clips[f"n{n}"] = nombre(n)
+SERIE_NUM = ["", "un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze",
+             "treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf","vingt"]
+for n in range(1, 21):
+    clips[f"serie{n}"] = f"Série {SERIE_NUM[n]}."
+
+tmp = tempfile.mkdtemp()
+data = bytearray(); index = {}
+for key, text in clips.items():
+    raw = os.path.join(tmp, key + "_raw.wav"); out = os.path.join(tmp, key + ".wav")
+    subprocess.run(["piper", "-m", MODEL, "-f", raw, "--length_scale", "0.92"], input=text.encode(),
+                   check=True, capture_output=True)
+    # rognage des silences, compression, normalisation forte, 16 kHz mono 16 bits
+    af = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+          "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+          "highpass=f=150,acompressor=threshold=-20dB:ratio=6:attack=2:release=60:makeup=6,"
+          "alimiter=limit=0.95:level=false,loudnorm=I=-12:TP=-0.5:LRA=7")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", af, "-ar", str(SR), "-ac", "1",
+                    "-sample_fmt", "s16", out], check=True)
+    with wave.open(out) as w:
+        frames = w.readframes(w.getnframes())
+    start = len(data) // 2
+    data += frames
+    index[key] = [start, len(frames) // 2]
+    data += b"\x00\x00" * GAP
+
+os.makedirs(OUT, exist_ok=True)
+with wave.open(os.path.join(OUT, "voix.wav"), "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(bytes(data))
+json.dump({"sampleRate": SR, "clips": index}, open(os.path.join(OUT, "voix.json"), "w"), separators=(",", ":"))
+print(len(index), "clips,", round(len(data)/2/SR, 1), "s")
