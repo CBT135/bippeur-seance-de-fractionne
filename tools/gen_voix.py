@@ -8,6 +8,8 @@ MODEL = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', 'audio')
 SR = 16000
 GAP = int(0.15 * SR)
+LENTEUR = "1.15"   # >1 : diction plus lente
+HAUTEUR = 0.80     # <1 : voix plus grave (0.80 ≈ -4 demi-tons)
 
 NUM = ["zéro","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze",
        "treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"]
@@ -42,10 +44,11 @@ tmp = tempfile.mkdtemp()
 data = bytearray(); index = {}
 for key, text in clips.items():
     raw = os.path.join(tmp, key + "_raw.wav"); out = os.path.join(tmp, key + ".wav")
-    subprocess.run(["piper", "-m", MODEL, "-f", raw, "--length_scale", "0.92"], input=text.encode(),
+    subprocess.run(["piper", "-m", MODEL, "-f", raw, "--length_scale", LENTEUR], input=text.encode(),
                    check=True, capture_output=True)
     # rognage des silences, compression, normalisation forte, 16 kHz mono 16 bits
-    af = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+    af = (f"rubberband=pitch={HAUTEUR}:formant=preserved,"
+          "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
           "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
           "highpass=f=150,acompressor=threshold=-20dB:ratio=6:attack=2:release=60:makeup=6,"
           "alimiter=limit=0.95:level=false,loudnorm=I=-12:TP=-0.5:LRA=7")

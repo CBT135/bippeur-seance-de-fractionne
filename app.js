@@ -9,6 +9,7 @@ const SR = 16000;            // fréquence d'échantillonnage du rendu
 const VOIX_DELAI = 0.75;     // s après le top avant l'annonce vocale
 const VOIX_ESPACE = 0.07;    // s entre deux mots concaténés
 const FIN_QUEUE = 4;         // s de silence après la fin
+const NB_BIPS = 3;          // bips de décompte avant le top
 const DUREE_MIN = 5;         // s, durée minimale d'une étape
 const CLE_CFG = 'bippeur.config';
 const CLE_SEANCES = 'bippeur.seances';
@@ -154,9 +155,9 @@ function bip(freq, duree, amp) {
 let SONS = null;
 function sons() {
   if (!SONS) {
-    const court = bip(1500, 0.16, 0.97);
-    const top1 = bip(2400, 0.25, 0.97);
-    const top2 = bip(3000, 0.45, 0.97);
+    const court = bip(880, 0.18, 0.97);
+    const top1 = bip(1000, 0.25, 0.97);
+    const top2 = bip(1320, 0.45, 0.97);
     const top = new Float32Array(top1.length + top2.length);
     top.set(top1); top.set(top2, top1.length);
     SONS = { court, top };
@@ -222,7 +223,7 @@ function phrase(cles) {
 
 function evenementsTop(t, cles, ev) {
   const { court, top } = sons();
-  for (let k = 5; k >= 1; k--) if (t - k >= 0) ev.push({ t: t - k, s: court });
+  for (let k = NB_BIPS; k >= 1; k--) if (t - k >= 0) ev.push({ t: t - k, s: court });
   ev.push({ t, s: top });
   if (cles && cles.length) ev.push({ t: t + VOIX_DELAI, s: phrase(cles) });
 }

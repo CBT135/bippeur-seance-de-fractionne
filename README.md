@@ -8,7 +8,7 @@ Web app (PWA) qui génère les bips et les annonces vocales d'une séance de fra
 
 - Délai avant départ, échauffement, séries de répétitions Course / Récupération, récupération entre séries, récupération finale. Toutes les durées se saisissent en h / min / s.
 - Plusieurs séries, chacune avec ses propres répétitions et durées (pyramides possibles). La dernière récupération de chaque série est ignorée : on passe directement à la récupération entre séries.
-- 5 bips courts (un par seconde) avant chaque changement, puis un top distinct (double bip long et aigu) au début de l'étape.
+- 3 bips courts (un par seconde) avant chaque changement, puis un top distinct (double bip long) au début de l'étape.
 - Annonce vocale après le top : « Course ! une minute trente secondes », « Récupération. trente secondes », « Série deux. », « Fin de la séance. Bravo ! ».
 - Son au niveau maximal : bips en onde carrée légèrement saturée (timbre perçant), voix compressée et normalisée.
 - **Le son continue téléphone verrouillé** (voir plus bas), avec pause / reprise depuis l'écran de verrouillage.
